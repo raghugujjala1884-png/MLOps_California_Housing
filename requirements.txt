@@ -1,0 +1,11 @@
+mlflow
+scikit-learn
+pandas
+numpy
+matplotlib
+seaborn
+fastapi
+uvicorn
+pydantic
+pytest
+httpx

@@ -1,11 +1,9 @@
 
-import os
-from functools import lru_cache
-
-import mlflow
-import mlflow.sklearn
+import joblib
 import pandas as pd
 
+from pathlib import Path
+from functools import lru_cache
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
@@ -15,19 +13,8 @@ app = FastAPI(title="California Housing Prediction API")
 
 @lru_cache(maxsize=1)
 def get_model():
-    tracking_uri = os.getenv(
-        "MLFLOW_TRACKING_URI",
-        "sqlite:////content/drive/MyDrive/MLOps_California_Housing/mlflow.db"
-    )
-
-    mlflow.set_tracking_uri(tracking_uri)
-
-    model_uri = os.getenv(
-        "MODEL_URI",
-        "models:/California_Housing_Predictor@champion"
-    )
-
-    return mlflow.sklearn.load_model(model_uri)
+    model_path = Path(__file__).parent / "model" / "model.joblib"
+    return joblib.load(model_path)
 
 
 class HousingInput(BaseModel):
@@ -43,13 +30,12 @@ class HousingInput(BaseModel):
 
 @app.get("/health")
 def health_check():
-    return {"status": "healthy"}
+    return {"status": "healthy", "model": "loaded"}
 
 
 @app.post("/predict")
 def predict(data: HousingInput):
     model = get_model()
-
     input_data = pd.DataFrame([data.model_dump()])
     prediction = model.predict(input_data)
 

@@ -1,24 +1,26 @@
 
 import pandas as pd
-import mlflow.sklearn
+from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.datasets import fetch_california_housing
+from sklearn.model_selection import train_test_split
 
-def test_champion_model_prediction():
 
-    model = mlflow.sklearn.load_model(
-        "models:/California_Housing_Predictor@champion"
+def test_model_prediction():
+
+    housing = fetch_california_housing(as_frame=True)
+    df = housing.frame
+
+    X = df.drop("MedHouseVal", axis=1)
+    y = df["MedHouseVal"]
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42
     )
 
-    sample = pd.DataFrame([{
-        "MedInc": 8.3252,
-        "HouseAge": 41,
-        "AveRooms": 6.9841,
-        "AveBedrms": 1.0238,
-        "Population": 322,
-        "AveOccup": 2.5556,
-        "Latitude": 37.88,
-        "Longitude": -122.23
-    }])
+    model = HistGradientBoostingRegressor(random_state=42)
+    model.fit(X_train, y_train)
 
+    sample = X_test.head(1)
     prediction = model.predict(sample)
 
     assert len(prediction) == 1

@@ -1,7 +1,7 @@
 mlflow
-scikit-learn
+scikit-learn==1.6.1
 pandas
-numpy
+numpy==2.4.6
 matplotlib
 seaborn
 fastapi
@@ -9,3 +9,4 @@ uvicorn
 pydantic
 pytest
 httpx
+joblib==1.6.0

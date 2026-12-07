@@ -1,8 +1,15 @@
 
 from fastapi.testclient import TestClient
 from app.main import app
+import app.main as main
+
 
 client = TestClient(app)
+
+
+class MockModel:
+    def predict(self, data):
+        return [4.25]
 
 
 def test_health_check():
@@ -12,7 +19,13 @@ def test_health_check():
     assert response.json()["status"] == "healthy"
 
 
-def test_prediction():
+def test_prediction(monkeypatch):
+    monkeypatch.setattr(
+        main,
+        "get_model",
+        lambda: MockModel()
+    )
+
     payload = {
         "MedInc": 8.3252,
         "HouseAge": 41.0,
@@ -27,4 +40,4 @@ def test_prediction():
     response = client.post("/predict", json=payload)
 
     assert response.status_code == 200
-    assert "predicted_house_value" in response.json()
+    assert response.json()["predicted_house_value"] == 4.25
